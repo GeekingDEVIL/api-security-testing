@@ -11,13 +11,13 @@ from tools.report import render
 
 def test_redaction_removes_keys_and_tokens() -> None:
     payload = {
-        "x-api-key": "sk_test_abcdefghijklmnopqrstuvwxyz0123456789ABCDEF",
-        "note": "token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig and key sk_test_abcdefghijklmnopqrstuvwxyz012345 inside",
+        "x-api-key": "sk_test_fixture_abcdefghijklmnopqrstuvwxyz",
+        "note": "token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig and key sk_test_fixture_0123456789abcdef inside",
         "nested": [{"secret": "whsec_abc"}],
     }
     out = redact(payload)
     assert out["x-api-key"] == "…redacted"
-    assert "sk_test_abcdefghijklmnopqrstuvwxyz012345" not in out["note"]
+    assert "sk_test_fixture_0123456789abcdef" not in out["note"]
     assert "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig" not in out["note"]
     assert out["nested"][0]["secret"] == "…redacted"  # noqa: S105
 
