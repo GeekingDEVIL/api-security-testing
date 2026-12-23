@@ -1,5 +1,7 @@
 # API Security Testing
 
+> **OWASP API Security Top 10 checks that prove themselves: every control is run against a hardened target and against a deliberately vulnerable twin that must fail it.**
+
 [![CI](https://github.com/GeekingDEVIL/api-security-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/GeekingDEVIL/api-security-testing/actions/workflows/ci.yml)
 [![Report](https://img.shields.io/badge/report-GitHub%20Pages-0A66C2?logo=githubpages&logoColor=white)](https://geekingdevil.github.io/api-security-testing/)
 ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
@@ -7,6 +9,11 @@
 ![Schemathesis](https://img.shields.io/badge/fuzzing-Schemathesis%204-6f42c1)
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
+
+<p align="center">
+  <img src="docs/images/security-report.png" alt="API security report: sandbox 36 controls hold with 0 findings, vulnapi 0 controls hold with 37 findings, scorecard pills per OWASP category" width="920">
+</p>
+<p align="center"><em>The report: sandbox green across the scorecard, the vulnerable twin red on every category</em></p>
 
 Automated security tests for a payments API, organised by the **OWASP API Security Top 10 (2023)** and run
 against **two targets at once**:
@@ -27,6 +34,28 @@ detect. That is the difference between a security test suite and a list of reque
 
 Every observation, including the HTTP exchanges that support it, is written to `out/findings/*.json` and rendered
 into a static report that CI publishes to GitHub Pages.
+
+## At a glance
+
+| | |
+| --- | --- |
+| **What** | Security test suite for the fintech-payments-sandbox and its vulnerable twin, organised by the OWASP API Top 10 (2023), plus schema fuzzing |
+| **Key numbers** | 38 checks + 1 property test + 31 fuzzed operations, 36 controls hold on the sandbox with 0 findings, 37 findings on the twin, 12 sandbox fixes made along the way |
+| **Stack** | Python 3.12/3.13 · pytest · httpx · Schemathesis 4 · Docker · GitHub Actions |
+| **What it proves** | BOLA, broken auth, property-level exposure, rate limits, function-level auth, business-flow abuse, SSRF, misconfiguration, inventory and unsafe consumption, each with evidence |
+| **Run it** | `make up` for both targets, then `make test` and `make report` |
+
+## Contents
+
+- [Architecture](#architecture)
+- [The checks](#the-checks)
+- [What the suite caught while being written](#what-the-suite-caught-while-being-written)
+- [Running it](#running-it)
+- [CI](#ci)
+- [Design decisions](#design-decisions)
+- [Layout](#layout)
+- [Author](#author)
+- [Part of the QA engineering portfolio](#part-of-the-qa-engineering-portfolio)
 
 ## Architecture
 
@@ -186,3 +215,39 @@ tests/           one module per category, conftest with the verdict fixture and 
 tools/           report.py (static site), ci_summary.py (job summary)
 docs/            checks.md (catalogue), runbook.md
 ```
+
+## Author
+
+**Akash Jadon** · SDET / QA Automation Engineer · Greater Noida (Delhi NCR), India
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-akash--jadon-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/akash-jadon-708aa3144)
+[![GitHub](https://img.shields.io/badge/GitHub-GeekingDEVIL-181717?logo=github&logoColor=white)](https://github.com/GeekingDEVIL)
+
+Four-plus years owning end-to-end quality for fintech and crypto payment platforms (a self-hosted stablecoin payments
+product, a crypto and NFT marketplace), five-plus in tech: UI, API, mobile and webhook automation with Playwright,
+Selenium, Appium and Rest Assured, the CI pipelines and reports around them, and lately LLM safety evaluation. This
+portfolio is how I work: every suite targets a real system, finds real defects, and ships with its pipeline and its report.
+
+## Part of the QA engineering portfolio
+
+Fifteen repositories, one system under test, one way of working. Each suite is built to find real defects and ships with its pipeline and its report.
+
+| Area | Repository | What it shows |
+| --- | --- | --- |
+| UI & BDD | [hrm-hybrid-test-framework](https://github.com/GeekingDEVIL/hrm-hybrid-test-framework) | Selenium 4 + Rest Assured + Cucumber/TestNG hybrid suite on OrangeHRM, Allure with history in CI |
+| UI & BDD | [hrm-playwright-bdd-framework](https://github.com/GeekingDEVIL/hrm-playwright-bdd-framework) | Playwright + TypeScript + Cucumber BDD suite: UI, API and hybrid flows, traces on failure |
+| UI & BDD | [mobile-appium-framework](https://github.com/GeekingDEVIL/mobile-appium-framework) | One screen model, two drivers: Android emulator, iOS simulator and device farms from one suite |
+| UI & BDD | [selenium-grid-k8s-pipeline](https://github.com/GeekingDEVIL/selenium-grid-k8s-pipeline) | Selenium Grid on Kubernetes, nodes from zero with KEDA, timing-balanced shards, merged Allure |
+| UI & BDD | [accessibility-visual-regression](https://github.com/GeekingDEVIL/accessibility-visual-regression) | axe + keyboard + ARIA + visual baselines, every check paired with a broken twin that must fail |
+| System under test | [fintech-payments-sandbox](https://github.com/GeekingDEVIL/fintech-payments-sandbox) | Payments backend built to be tested: ledger, idempotency keys, signed webhooks, fault injection |
+| API & integration | [payments-api-automation](https://github.com/GeekingDEVIL/payments-api-automation) | 143 pytest tests, in-process webhook receiver, contract checks against the live OpenAPI document |
+| API & integration | [contract-testing-pact](https://github.com/GeekingDEVIL/contract-testing-pact) | Consumer-driven contracts with Pact, a broker and can-i-deploy in CI, WireMock for the vendor |
+| API & integration | [webhook-testing-toolkit](https://github.com/GeekingDEVIL/webhook-testing-toolkit) | TypeScript library + CLI that tests both sides of a webhook: Stripe, GitHub and Standard Webhooks signatures |
+| API & integration | **api-security-testing** (this repo) | OWASP API Top 10 checks against a hardened target and a vulnerable twin, Schemathesis fuzzing |
+| Performance & data | [k6-performance-testing](https://github.com/GeekingDEVIL/k6-performance-testing) | Seven workload models, SLOs as thresholds, baseline regression gate, Grafana dashboard |
+| Performance & data | [database-testing-testcontainers](https://github.com/GeekingDEVIL/database-testing-testcontainers) | PostgreSQL ledger tests on three majors: migrations, constraints, races, query plans, reconciliation |
+| AI quality | [llm-eval-harness](https://github.com/GeekingDEVIL/llm-eval-harness) | 61-case safety and accuracy eval with a regression gate, run offline in CI with fake personas |
+| Process & tooling | [qa-engineering-playbook](https://github.com/GeekingDEVIL/qa-engineering-playbook) | Strategy, risk-based plan, traceability, bug reports and metrics, generated from one CSV source |
+| Process & tooling | [test-automation-toolkit](https://github.com/GeekingDEVIL/test-automation-toolkit) | The same test helpers in TypeScript and Python, held equal by a golden parity file |
+
+All repositories: <https://github.com/GeekingDEVIL?tab=repositories>
