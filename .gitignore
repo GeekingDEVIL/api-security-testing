@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+out/
+.hypothesis/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+allure-results/
+*.log
+*.sqlite3

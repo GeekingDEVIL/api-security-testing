@@ -1,0 +1,53 @@
+[project]
+name = "api-security-testing"
+version = "1.0.0"
+description = "OWASP API Security Top 10 checks for payment APIs, run against a hardened target and a vulnerable twin"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "httpx==0.29.0",
+  "pyjwt==2.15.1",
+  "pytest==9.2.0",
+  "hypothesis==6.177.3",
+  "schemathesis==4.36.5",
+  "allure-pytest==2.16.2",
+  "fastapi==0.168.4",
+  "uvicorn==0.58.0",
+]
+
+[project.optional-dependencies]
+dev = ["ruff==0.17.8", "mypy==2.5.0", "bandit==1.9.4", "pip-audit==2.10.1", "types-PyYAML", "pyyaml"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["secapi", "vulnapi"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -p no:cacheprovider"
+markers = [
+  "owasp(category): OWASP API Security Top 10 (2023) category the check belongs to",
+  "exhausts_auth_budget: spends the per-address auth-failure budget; runs last",
+  "fuzz: schemathesis property tests (slower)",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "PT", "S"]
+ignore = ["PT011", "PT018", "S101", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"vulnapi/*" = ["S", "B", "E501", "PT"]
+"tests/*" = ["S108"]
+
+[tool.mypy]
+strict = true
+files = ["secapi", "tests", "tools"]
+ignore_missing_imports = true
